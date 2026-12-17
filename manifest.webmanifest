@@ -1,0 +1,10 @@
+{
+  "name": "OpenWrite 写作空间",
+  "short_name": "OpenWrite",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f4ef",
+  "theme_color": "#f6f4ef",
+  "lang": "zh-CN",
+  "icons": []
+}

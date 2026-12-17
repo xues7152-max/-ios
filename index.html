@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f4ef">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="OpenWrite">
+<link rel="manifest" href="manifest.webmanifest">
+<title>OpenWrite · 写作空间</title>
+<style>
+:root{--bg:#f6f4ef;--panel:#fff;--text:#252525;--muted:#858585;--line:#e9e6df;--accent:#635bce;--soft:#efedff;--danger:#c44b4b}
+:root.dark{--bg:#17181c;--panel:#22242a;--text:#f0f0f2;--muted:#a1a3aa;--line:#34363e;--accent:#aaa2ff;--soft:#343148;--danger:#ff8585}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif}
+button,input,textarea{font:inherit}button{cursor:pointer}
+.app{max-width:760px;margin:auto;min-height:100vh;padding:env(safe-area-inset-top) 16px calc(22px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;padding:17px 2px 20px}
+.brand{font-size:22px;font-weight:750;letter-spacing:-.5px}.brand small{display:block;color:var(--muted);font-size:11px;font-weight:500;letter-spacing:1.5px;margin-top:3px}
+.iconbtn,.secondary,.primary,.danger{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:12px;padding:10px 13px}
+.primary{background:var(--accent);color:white;border-color:var(--accent);font-weight:650}
+.danger{color:var(--danger)}
+h1{font-size:27px;margin:10px 0 5px} .sub{color:var(--muted);font-size:13px;margin-bottom:20px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:18px 0 24px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:13px}
+.stat b{display:block;font-size:20px}.stat span{color:var(--muted);font-size:11px}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:18px 0 11px;font-weight:700}
+.book{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;margin:9px 0;display:flex;gap:13px;align-items:center}
+.cover{width:48px;height:60px;border-radius:9px;background:linear-gradient(145deg,#8078dc,#c6c1ff);flex:none;display:grid;place-items:center;color:white;font-size:20px}
+.bookinfo{min-width:0;flex:1}.booktitle{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.meta{font-size:12px;color:var(--muted);margin-top:6px}
+.book button{padding:8px 10px}
+input,textarea{width:100%;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:12px;padding:13px;outline:none}
+input:focus,textarea:focus{border-color:var(--accent)}
+textarea{resize:vertical;line-height:1.8}
+.row{display:flex;gap:9px;align-items:center}.row>*{flex:1}
+.hidden{display:none!important}
+.back{border:0;background:transparent;color:var(--accent);padding:8px 0;font-weight:650}
+.formlabel{font-size:12px;color:var(--muted);margin:14px 0 7px}
+.chapter{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:13px;margin:8px 0;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.chapter small{display:block;color:var(--muted);margin-top:5px}
+.editorbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0}
+.editor{min-height:52vh;font-size:17px;padding:16px;line-height:1.95}
+.savehint{font-size:11px;color:var(--muted);text-align:right;margin:7px 2px}
+.footer{color:var(--muted);font-size:11px;text-align:center;padding:28px 0 10px}
+.empty{padding:28px 15px;text-align:center;color:var(--muted);background:var(--panel);border:1px dashed var(--line);border-radius:15px;font-size:13px}
+.toast{position:fixed;bottom:calc(22px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#25252a;color:white;padding:10px 15px;border-radius:20px;font-size:13px;opacity:0;pointer-events:none;transition:.2s}
+.toast.show{opacity:1}
+@media(min-width:600px){.app{padding-left:24px;padding-right:24px}.editor{min-height:60vh}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="brand">OpenWrite<small>YOUR PRIVATE WRITING SPACE</small></div><button class="iconbtn" id="themeBtn" aria-label="切换主题">◐</button></header>
+<main id="home">
+<h1>写作空间</h1><div class="sub">把灵感整理成故事。</div>
+<div class="stats"><div class="stat"><b id="bookCount">0</b><span>部作品</span></div><div class="stat"><b id="chapterCount">0</b><span>个章节</span></div><div class="stat"><b id="wordCount">0</b><span>正文字符</span></div></div>
+<div class="sectionhead"><span>我的作品</span><button class="primary" id="newBookBtn">＋ 新建作品</button></div>
+<div id="bookList"></div>
+<div class="footer">OpenWrite iPhone Preview · 数据保存在当前浏览器</div>
+</main>
+<section id="bookPage" class="hidden">
+<button class="back" id="backHome">‹ 返回作品列表</button>
+<h1 id="bookHeading">作品</h1><div class="sub" id="bookMeta"></div>
+<div class="row"><button class="primary" id="newChapterBtn">＋ 新建章节</button><button class="secondary" id="exportBtn">导出 TXT</button><button class="secondary" id="editBookBtn">作品设置</button></div>
+<div class="sectionhead"><span>章节目录</span><span id="chapterTotal" class="meta"></span></div>
+<div id="chapterList"></div>
+</section>
+<section id="bookForm" class="hidden">
+<button class="back" id="cancelBook">‹ 返回</button><h1 id="bookFormTitle">新建作品</h1>
+<div class="formlabel">作品名称</div><input id="bookName" maxlength="80" placeholder="请输入小说名称">
+<div class="formlabel">作品简介（选填）</div><textarea id="bookDesc" rows="4" placeholder="写下故事简介或创作方向"></textarea>
+<div class="row" style="margin-top:18px"><button class="primary" id="saveBook">保存作品</button><button class="secondary" id="deleteBook">删除作品</button></div>
+</section>
+<section id="editorPage" class="hidden">
+<button class="back" id="backBook">‹ 返回章节目录</button>
+<div class="formlabel">章节标题</div><input id="chapterName" maxlength="100" placeholder="例如：第一章 初入青云">
+<div class="editorbar"><span class="meta" id="editorCount">0 字</span><button class="primary" id="saveChapter">保存章节</button></div>
+<textarea id="chapterBody" class="editor" placeholder="从这里开始写作……"></textarea>
+<div class="savehint" id="saveHint">自动保存已开启</div>
+</section>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const KEY='openwrite_pwa_v1';
+let data=load(), currentBook=null, currentChapter=null, editingBook=false, saveTimer=null;
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{books:[]}}catch(e){return{books:[]}}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(data));}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function show(id){['home','bookPage','bookForm','editorPage'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));}
+function toast(s){let t=document.getElementById('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800);}
+function words(s){return (s||'').replace(/\s/g,'').length;}
+function book(){return data.books.find(x=>x.id===currentBook);}
+function renderHome(){
+ let chapters=data.books.reduce((n,b)=>n+b.chapters.length,0), count=data.books.reduce((n,b)=>n+b.chapters.reduce((m,c)=>m+words(c.body),0),0);
+ bookCount.textContent=data.books.length;chapterCount.textContent=chapters;wordCount.textContent=count;
+ bookList.innerHTML=data.books.length?data.books.map(b=>`<div class="book"><div class="cover">文</div><div class="bookinfo"><div class="booktitle">${esc(b.name)}</div><div class="meta">${b.chapters.length} 个章节 · ${b.chapters.reduce((n,c)=>n+words(c.body),0)} 字</div></div><button class="secondary" data-open="${b.id}">打开</button></div>`).join(''):'<div class="empty">还没有作品。点击“新建作品”开始你的第一部小说。</div>';
+ bookList.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openBook(b.dataset.open));
+}
+function openBook(id){currentBook=id;let b=book();bookHeading.textContent=b.name;bookMeta.textContent=b.desc||'尚未添加简介';chapterTotal.textContent=b.chapters.length+' 章';renderChapters();show('bookPage');}
+function renderChapters(){let b=book();chapterList.innerHTML=b.chapters.length?b.chapters.map((c,i)=>`<div class="chapter"><div style="min-width:0;flex:1" data-edit="${c.id}"><b>${esc(c.name||'未命名章节')}</b><small>${words(c.body)} 字</small></div><button class="secondary" data-edit="${c.id}">编辑</button></div>`).join(''):'<div class="empty">还没有章节，点击“新建章节”开始写正文。</div>';chapterList.querySelectorAll('[data-edit]').forEach(x=>x.onclick=()=>editChapter(x.dataset.edit));}
+function newBook(){editingBook=false;bookFormTitle.textContent='新建作品';bookName.value='';bookDesc.value='';deleteBook.classList.add('hidden');show('bookForm');}
+function editBook(){editingBook=true;bookFormTitle.textContent='作品设置';bookName.value=book().name;bookDesc.value=book().desc||'';deleteBook.classList.remove('hidden');show('bookForm');}
+function saveBookFn(){let name=bookName.value.trim();if(!name){toast('请填写作品名称');return;}if(editingBook){book().name=name;book().desc=bookDesc.value.trim();}else{let id=crypto.randomUUID();data.books.unshift({id,name,desc:bookDesc.value.trim(),chapters:[]});currentBook=id;}persist();if(editingBook)openBook(currentBook);else openBook(currentBook);toast('作品已保存');}
+function deleteBookFn(){if(!confirm('确定删除这部作品及其全部章节吗？此操作无法撤销。'))return;data.books=data.books.filter(b=>b.id!==currentBook);currentBook=null;persist();renderHome();show('home');}
+function newChapter(){currentChapter=null;chapterName.value='';chapterBody.value='';editorCount.textContent='0 字';saveHint.textContent='自动保存已开启';show('editorPage');}
+function editChapter(id){let c=book().chapters.find(x=>x.id===id);currentChapter=id;chapterName.value=c.name;chapterBody.value=c.body;editorCount.textContent=words(c.body)+' 字';show('editorPage');}
+function saveChapterFn(){let name=chapterName.value.trim()||'未命名章节',body=chapterBody.value;if(currentChapter){let c=book().chapters.find(x=>x.id===currentChapter);c.name=name;c.body=body;}else{let id=crypto.randomUUID();book().chapters.push({id,name,body});currentChapter=id;}persist();renderChapters();saveHint.textContent='已保存';toast('章节已保存');}
+function autosave(){clearTimeout(saveTimer);saveHint.textContent='正在保存…';saveTimer=setTimeout(()=>{if(!currentBook)return;let name=chapterName.value.trim()||'未命名章节',body=chapterBody.value;if(currentChapter){let c=book().chapters.find(x=>x.id===currentChapter);if(c){c.name=name;c.body=body;}}else if(name!=='未命名章节'||body.trim()){let id=crypto.randomUUID();book().chapters.push({id,name,body});currentChapter=id;}persist();saveHint.textContent='已自动保存';},500);}
+function exportBook(){let b=book();let out=b.name+'\n\n'+(b.desc||'')+'\n\n'+b.chapters.map(c=>c.name+'\n\n'+c.body).join('\n\n'+'—'.repeat(12)+'\n\n');let blob=new Blob(['\ufeff'+out],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=b.name+'.txt';a.click();URL.revokeObjectURL(url);toast('已导出 TXT');}
+newBookBtn.onclick=newBook;saveBook.onclick=saveBookFn;cancelBook.onclick=()=>currentBook?openBook(currentBook):(renderHome(),show('home'));backHome.onclick=()=>{renderHome();show('home')};newChapterBtn.onclick=newChapter;saveChapter.onclick=saveChapterFn;backBook.onclick=()=>openBook(currentBook);editBookBtn.onclick=editBook;deleteBook.onclick=deleteBookFn;exportBtn.onclick=exportBook;
+chapterBody.addEventListener('input',()=>{editorCount.textContent=words(chapterBody.value)+' 字';autosave();});chapterName.addEventListener('input',autosave);
+themeBtn.onclick=()=>{document.documentElement.classList.toggle('dark');localStorage.setItem('openwrite_theme',document.documentElement.classList.contains('dark')?'dark':'light');};
+if(localStorage.getItem('openwrite_theme')==='dark')document.documentElement.classList.add('dark');
+renderHome();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
